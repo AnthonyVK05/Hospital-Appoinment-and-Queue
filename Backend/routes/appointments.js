@@ -105,7 +105,6 @@ const APPT_COLUMNS = `
     p.patient_number                                AS patient_id,
     p.full_name                                     AS patient_name,
     p.email                                         AS email,
-    NULL::text                                      AS phone,
     dep.department_name                            AS department,
     a.doctor_id                                     AS doctor_id,
     d.full_name                                     AS doctor_name,
@@ -426,6 +425,7 @@ router.post("/", async (req, res) => {
         const body = req.body;
         const patientNumber = String(body.patientId).trim();
         const patientName = String(body.patientName).trim();
+        const email = String(body.email || "").trim() || null;
         const notes = String(body.notes || "").trim() || null;
 
         const created = await inTransaction(async client => {
@@ -461,12 +461,12 @@ router.post("/", async (req, res) => {
             const inserted = await client.query(
                 `INSERT INTO appointments
                     (external_appointment_id, patient_id, department_id,
-                     doctor_id, scheduled_at, status, notes, contact_phone,
+                     doctor_id, scheduled_at, status, notes,
                      created_at, updated_at)
                  VALUES ($1, $2, $3, $4,
                          (($5::date + $6::time)::timestamp
                           AT TIME ZONE '${TIME_ZONE}'),
-                         $9, $7, $8, now(), now())
+                         $8, $7, now(), now())
                  RETURNING external_appointment_id`,
                 [
                     makeAppointmentId(departmentCode, number),
@@ -476,7 +476,6 @@ router.post("/", async (req, res) => {
                     body.date,
                     body.time,
                     notes,
-                    phone,
                     DB_STATUS["Booked"]
                 ]
             );
