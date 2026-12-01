@@ -153,14 +153,12 @@ function gatherInput() {
     return {
         patientId: el("patientId").value.trim(),
         patientName: el("patientName").value.trim(),
-        phone: el("phone").value.trim(),
         email: el("email").value.trim(),
         department: el("department").value,
         doctorId: el("doctor").value,
         date: el("date").value,
         time: el("slot").value,
-        notes: el("notes").value.trim(),
-        notes: el("notes").value.trim(),
+        notes: el("notes").value.trim()
     };
 }
 
@@ -194,8 +192,8 @@ el("appointmentForm").addEventListener("submit", async e => {
     const errors = { ...check.errors };
 
     // Notifications need a way to reach the patient
-    if (input.notifyPatient && !input.phone && !input.email && !errors.email) {
-        errors.email = "Add a phone number or email to send notifications.";
+    if (input.notifyPatient && !input.email && !errors.email) {
+        errors.email = "Add an email to send notifications.";
     }
 
     setFieldError("patientId", errors.patientId);
@@ -269,10 +267,10 @@ el("appointmentForm").addEventListener("submit", async e => {
             ? "This record is closed. You can view it but not change it."
             : "Change the details or pick a new slot to reschedule.";
 
+
         el("patientId").value = existing.patientId || "";
         el("patientId").readOnly = true;
         el("patientName").value = existing.patientName || "";
-        el("phone").value = existing.phone || "";
         el("email").value = existing.email || "";
 
         fillDepartments(existing.department);
