@@ -12,7 +12,6 @@ const el = id => document.getElementById(id);
             params.get("conflict") === "true";
  
         let currentPage = 1;
-        let activeId = null;
  
         /* ---------- Filters ---------- */
         function currentFilters(page) {
@@ -109,17 +108,6 @@ const el = id => document.getElementById(id);
             renderPagination(page);
         }
 
-        el("pagination").addEventListener("click", e => {
-
-            const btn = e.target.closest("button[data-page]");
-
-            if (!btn || btn.disabled) return;
-
-            currentPage = Number(btn.dataset.page);
-
-            load();
-        });
- 
         async function load(page) {
             currentPage = page || 1;
             el("emptyMessage").style.display = "none";
@@ -154,68 +142,34 @@ const el = id => document.getElementById(id);
         });
  
         /* ---------- Row actions ---------- */
-        const modal = el("cancelModal");
- 
-        function openModal(appointment) {
-            activeId = appointment.id;
- 
-            el("cancelSummary").textContent =
-                appointment.id + " for " + appointment.patientName +
-                " with " + (appointment.doctorName || appointment.doctorId) +
-                " on " + AMS.formatDate(appointment.date) + ", " +
-                AMS.formatTime(appointment.time) + ".";
- 
-            modal.classList.add("open");
-            el("cancelConfirm").focus();
-        }
- 
-        function closeModal() {
-            modal.classList.remove("open");
-            activeId = null;
-        }
- 
         el("appointmentRows").addEventListener("click", async e => {
             const btn = e.target.closest("button[data-action]");
             if (!btn) return;
- 
+
             const id = btn.closest("tr").dataset.id;
             const appointment = AMS.getAppointmentById(id);
             if (!appointment) return;
- 
+
+            let result;
+
             if (btn.dataset.action === "cancel") {
-                openModal(appointment);
-                return;
+                // Cancels straight away. The appointment is kept with
+                // status Cancelled, so the cancellation analytics keep
+                // their history.
+                btn.disabled = true;
+                result = await AMS.cancelAppointment(id);
+            } else {
+                const status = btn.dataset.action === "complete" ? "Completed" : "No-show";
+                if (!confirm("Mark " + id + " as " + status + "?")) return;
+
+                btn.disabled = true;
+                result = await AMS.setAppointmentStatus(id, status);
             }
- 
-            const status = btn.dataset.action === "complete" ? "Completed" : "No-show";
-            if (!confirm("Mark " + id + " as " + status + "?")) return;
- 
-            btn.disabled = true;
-            const result = await AMS.setAppointmentStatus(id, status);
+
             AMS_UI.message(result.success ? "success" : "error", result.message);
             load(currentPage);
         });
- 
-        el("cancelClose").addEventListener("click", closeModal);
-        modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-        document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
- 
-        el("cancelConfirm").addEventListener("click", async () => {
-            if (!activeId) return;
- 
-            const id = activeId;
-            el("cancelConfirm").disabled = true;
- 
-            // The appointment is kept with status Cancelled, so the
-            // cancellation analytics keep their history.
-            const result = await AMS.cancelAppointment(id, el("cancelReason").value);
- 
-            el("cancelConfirm").disabled = false;
-            closeModal();
-            AMS_UI.message(result.success ? "success" : "error", result.message);
-            load(currentPage);
-        });
- 
+
         /* ---------- Start ---------- */
         (async function init() {
             AMS_UI.initPage();
