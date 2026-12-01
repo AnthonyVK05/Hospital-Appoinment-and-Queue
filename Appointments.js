@@ -1,5 +1,4 @@
-
-        const el = id => document.getElementById(id);
+const el = id => document.getElementById(id);
         const esc = AMS_UI.esc;
         const enc = encodeURIComponent;
  
@@ -209,9 +208,7 @@
  
             // The appointment is kept with status Cancelled, so the
             // cancellation analytics keep their history.
-            const result = await AMS.cancelAppointment(id, el("cancelReason").value, {
-                notifyPatient: el("cancelNotify").checked
-            });
+            const result = await AMS.cancelAppointment(id, el("cancelReason").value);
  
             el("cancelConfirm").disabled = false;
             closeModal();
