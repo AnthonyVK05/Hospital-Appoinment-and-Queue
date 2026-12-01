@@ -153,7 +153,6 @@ function gatherInput() {
     return {
         patientId: el("patientId").value.trim(),
         patientName: el("patientName").value.trim(),
-        email: el("email").value.trim(),
         department: el("department").value,
         doctorId: el("doctor").value,
         date: el("date").value,
@@ -191,17 +190,11 @@ el("appointmentForm").addEventListener("submit", async e => {
     const check = AMS.validateAppointmentInput(input, { editing: isEditing });
     const errors = { ...check.errors };
 
-    // Notifications need a way to reach the patient
-    if (input.notifyPatient && !input.email && !errors.email) {
-        errors.email = "Add an email to send notifications.";
-    }
-
     setFieldError("patientId", errors.patientId);
     setFieldError("patientName", errors.patientName);
     setFieldError("department", errors.department);
     setFieldError("doctor", errors.doctorId);
     setFieldError("date", errors.date);
-    setFieldError("email", errors.email);
     el("slotError").style.display = errors.time ? "block" : "none";
 
     if (Object.keys(errors).length) {
@@ -271,7 +264,6 @@ el("appointmentForm").addEventListener("submit", async e => {
         el("patientId").value = existing.patientId || "";
         el("patientId").readOnly = true;
         el("patientName").value = existing.patientName || "";
-        el("email").value = existing.email || "";
 
         fillDepartments(existing.department);
         fillDoctors(existing.department, existing.doctorId);
