@@ -635,9 +635,6 @@ const AMS = (() => {
             errors.phone = "Enter a phone number.";
         }
 
-        if (!isValidEmail(data.email)) {
-            errors.email = "Enter a valid email address.";
-        }
 
         return {
             valid: Object.keys(errors).length === 0,
@@ -687,11 +684,6 @@ const AMS = (() => {
         return new Date(date + "T" + String(time).slice(0, 5));
     }
 
-    function isValidEmail(value) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-            String(value || "").trim()
-        );
-    }
 
     // ============================================
     // CONSULTATION HOURS
@@ -1278,10 +1270,6 @@ const AMS = (() => {
 
         if (!data.time) {
             errors.time = "Select a time slot.";
-        }
-
-        if (data.email && !isValidEmail(data.email)) {
-            errors.email = "Enter a valid email address.";
         }
 
         return {
