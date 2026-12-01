@@ -7,7 +7,7 @@
         GET   /api/appointments/:id
         POST  /api/appointments                   create
         PUT   /api/appointments/:id               edit / reschedule
-        POST  /api/appointments/:id/cancel        { reason, notifyPatient }
+        POST  /api/appointments/:id/cancel        { reason }
         PATCH /api/appointments/:id/status        { status: Completed | No-show }
 
     Needs: schedule_tables.sql and appointment_columns.sql run in Neon, and
