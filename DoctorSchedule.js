@@ -252,7 +252,6 @@
                 from: sd && sd + "T" + (all ? "00:00" : el("startTime").value),
                 to: ed && ed + "T" + (all ? "23:59" : el("endTime").value),
                 note: el("blockNote").value.trim(),
-                notifyAffected: el("notifyAffected").checked
             };
  
             const check = AMS.validateUnavailabilityInput(input);
